@@ -41,12 +41,29 @@ interface ApiErrorBody {
   statusMsg?: string;
 }
 
+/** Bare status words the API sometimes puts in `message` — never user-facing. */
+const GENERIC_API_WORDS = new Set(["fail", "error", "success", "failed", "failure"]);
+
+function meaningful(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || GENERIC_API_WORDS.has(trimmed.toLowerCase())) return null;
+  return trimmed;
+}
+
 function extractMessage(body: unknown, status: number): string {
   const b = (body ?? {}) as ApiErrorBody;
-  if (typeof b.message === "string" && b.message) return b.message;
-  if (Array.isArray(b.errors) && b.errors[0]?.msg) return b.errors[0].msg;
-  if (!Array.isArray(b.errors) && b.errors?.msg) return b.errors.msg;
-  if (typeof b.statusMsg === "string" && b.statusMsg) return b.statusMsg;
+  // The Route API puts the real reason in `errors.msg` while `message` is
+  // often just "fail" (e.g. duplicate review) — check the specific reason
+  // first and never surface a bare generic word.
+  const fromErrors = Array.isArray(b.errors)
+    ? meaningful(b.errors[0]?.msg)
+    : meaningful(b.errors?.msg);
+  if (fromErrors) return fromErrors;
+  const fromMessage = meaningful(b.message);
+  if (fromMessage) return fromMessage;
+  const fromStatus = meaningful(b.statusMsg);
+  if (fromStatus) return fromStatus;
   return `Request failed with status ${status}`;
 }
 

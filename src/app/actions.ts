@@ -509,7 +509,7 @@ export async function createReviewAction(
       rating: parsed.data.rating,
     });
   } catch (err) {
-    return { error: errorMessage(err, "Could not post your review.") };
+    return { error: errorMessage(err, "Something went wrong. Please try again.") };
   }
 
   revalidatePath(`/products/${parsed.data.productId}`);
@@ -532,7 +532,7 @@ export async function updateReviewAction(
       rating: parsed.data.rating,
     });
   } catch (err) {
-    return { error: errorMessage(err, "Could not update your review.") };
+    return { error: errorMessage(err, "Something went wrong. Please try again.") };
   }
 
   const productId = formData.get("productId");
@@ -584,6 +584,49 @@ async function resolveShippingAddress(
   };
 }
 
+/**
+ * Best-effort: when checkout used a brand-new address, save it to the
+ * account (Profile > Saved Addresses) unless an identical one exists.
+ * Never throws — the order must succeed even if this fails.
+ */
+async function saveCheckoutAddressIfNew(
+  token: string,
+  data: {
+    addressId?: string;
+    name?: string;
+    details?: string;
+    phone?: string;
+    city?: string;
+  },
+): Promise<void> {
+  if (data.addressId) return; // Already a saved address.
+  const candidate = {
+    name: data.name?.trim() || "Home",
+    details: data.details?.trim() ?? "",
+    phone: data.phone?.trim() ?? "",
+    city: data.city?.trim() ?? "",
+  };
+  const parsed = addressSchema.safeParse(candidate);
+  if (!parsed.success) return;
+
+  try {
+    const existing = await api.getAddresses(token);
+    const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+    const duplicate = existing.some(
+      (a) =>
+        norm(a.name) === norm(parsed.data.name) &&
+        norm(a.details) === norm(parsed.data.details) &&
+        norm(a.city) === norm(parsed.data.city) &&
+        a.phone.trim() === parsed.data.phone.trim(),
+    );
+    if (!duplicate) {
+      await api.addAddress(token, parsed.data);
+    }
+  } catch {
+    // Best-effort only — checkout already succeeded.
+  }
+}
+
 export async function checkoutCashAction(
   _prev: ActionState,
   formData: FormData,
@@ -608,8 +651,12 @@ export async function checkoutCashAction(
     return { error: errorMessage(err, "Could not place your order.") };
   }
 
+  await saveCheckoutAddressIfNew(session.token, parsed.data);
+
   revalidatePath("/cart");
   revalidatePath("/orders");
+  revalidatePath("/profile");
+  revalidatePath("/checkout");
   revalidateChrome();
   redirect("/checkout/success?msg=order-placed");
 }
@@ -651,6 +698,10 @@ export async function checkoutCardAction(
   } catch (err) {
     return { error: errorMessage(err, "Could not start card payment.") };
   }
+
+  await saveCheckoutAddressIfNew(session.token, parsed.data);
+  revalidatePath("/profile");
+  revalidatePath("/checkout");
 
   redirect(sessionUrl);
 }

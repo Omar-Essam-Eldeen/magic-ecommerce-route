@@ -109,7 +109,7 @@ export default async function ComparePage() {
                   {products.map((p) => (
                     <th key={p._id} scope="col" className="p-4 text-left align-top">
                       <span className="relative mb-2 block aspect-square w-full max-w-44 overflow-hidden rounded-lg bg-white">
-                        <Link href={`/products/${p._id}`} aria-label={p.title} className="block h-full">
+                        <Link href={`/products/${p._id}`} aria-label={p.title} className="relative block h-full">
                           <Image src={p.imageCover} alt={p.title} fill sizes="176px" className="object-cover" />
                         </Link>
                       </span>

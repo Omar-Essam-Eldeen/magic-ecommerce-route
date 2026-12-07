@@ -88,7 +88,7 @@ export function ProductCard({
     return (
       <article className="flex gap-4 rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition hover:shadow-md">
         <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-lg bg-gray-50">
-          <Link href={`/products/${product._id}`} aria-label={product.title} className="block h-full">
+          <Link href={`/products/${product._id}`} aria-label={product.title} className="relative block h-full">
             <Image src={product.imageCover} alt={product.title} fill sizes="128px" className="object-cover" />
           </Link>
           {off !== null && (
@@ -117,7 +117,7 @@ export function ProductCard({
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       <div className="relative aspect-square overflow-hidden bg-gray-50">
-        <Link href={`/products/${product._id}`} aria-label={product.title} className="block h-full">
+        <Link href={`/products/${product._id}`} aria-label={product.title} className="relative block h-full">
           <Image
             src={product.imageCover}
             alt={product.title}

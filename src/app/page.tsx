@@ -63,7 +63,7 @@ export default async function HomePage() {
 
   return (
     <div className="bg-white">
-      <section className="mx-auto max-w-7xl px-4 pt-4" aria-label="Promotions">
+      <section aria-label="Promotions">
         <HeroSwiper slides={slides} />
       </section>
 

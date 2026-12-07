@@ -44,7 +44,7 @@ export function HeroSwiper({ slides }: { slides: HeroSlide[] }) {
   if (slides.length === 0) return null;
 
   return (
-    <Carousel setApi={setApi} opts={{ loop: true }} className="overflow-hidden rounded-2xl" aria-label="Featured promotions">
+    <Carousel setApi={setApi} opts={{ loop: true }} className="overflow-hidden" aria-label="Featured promotions">
       <CarouselContent className="-ml-0">
         {slides.map((slide, i) => (
           <CarouselItem key={i} className="pl-0">
@@ -57,6 +57,7 @@ export function HeroSwiper({ slides }: { slides: HeroSlide[] }) {
                 sizes="100vw"
                 className="object-cover"
               />
+              <div className="absolute inset-0 bg-green-700/25" />
               <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
               <div className="absolute inset-0 flex items-center">
                 <div className="max-w-xl px-6 text-white sm:px-10">

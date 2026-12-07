@@ -46,14 +46,14 @@ export default async function HomePage() {
       ctaHref: "/products",
     },
     {
-      image: categories[0]?.image ?? "/images/home-slider-1.png",
+      image: "/images/home-slider-1.png",
       title: "Premium Quality Guaranteed",
       subtitle: "Fresh from farm to your table, sourced from trusted suppliers",
       ctaLabel: "Browse Categories",
       ctaHref: "/categories",
     },
     {
-      image: products[0]?.imageCover ?? categories[1]?.image ?? "/images/home-slider-1.png",
+      image: "/images/home-slider-1.png",
       title: "Fast & Free Delivery",
       subtitle: "Same day delivery available in most areas",
       ctaLabel: "View Deals",
@@ -93,10 +93,13 @@ export default async function HomePage() {
               View all <ArrowRight className="size-4" />
             </Link>
           </div>
-          <ul className="flex gap-5 overflow-x-auto pb-2">
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
             {categories.map((c) => (
-              <li key={c._id} className="shrink-0">
-                <Link href={`/categories/${c._id}`} className="group flex w-24 flex-col items-center gap-2 text-center">
+              <li key={c._id}>
+                <Link
+                  href={`/categories/${c._id}`}
+                  className="group flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white px-2 py-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-green-400 hover:shadow-md"
+                >
                   <span className="relative size-20 overflow-hidden rounded-full border-2 border-green-100 bg-gray-50 transition group-hover:border-green-500">
                     <Image src={c.image} alt="" fill sizes="80px" className="object-cover" />
                   </span>
@@ -114,23 +117,29 @@ export default async function HomePage() {
           className="group relative overflow-hidden rounded-2xl bg-gradient-to-r from-green-700 to-green-500 p-6 text-white shadow"
         >
           <BadgePercent className="absolute -right-4 -top-4 size-32 text-white/15" aria-hidden />
-          <p className="text-sm font-semibold uppercase tracking-wide text-green-100">Organic Week</p>
-          <h3 className="mt-1 text-2xl font-extrabold">Up to 40% off organic picks</h3>
-          <p className="mt-1 text-green-50">Use code ORGANIC40 at checkout</p>
-          <span className="mt-4 inline-flex items-center gap-1 font-semibold underline-offset-4 group-hover:underline">
-            Shop deals <ArrowRight className="size-4" />
+          <p className="text-sm font-semibold uppercase tracking-wide text-green-100">Deal of the Day</p>
+          <h3 className="mt-1 text-2xl font-extrabold">Fresh Organic Fruits</h3>
+          <p className="mt-1 text-green-50">Get up to 40% off on selected organic fruits</p>
+          <p className="mt-2 text-xl font-extrabold">
+            40% OFF <span className="text-sm font-semibold text-green-100">Use code: ORGANIC40</span>
+          </p>
+          <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-green-700 shadow transition group-hover:bg-green-50">
+            Shop Now <ArrowRight className="size-4" />
           </span>
         </Link>
         <Link
           href="/products"
-          className="group relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 to-lime-500 p-6 text-white shadow"
+          className="group relative overflow-hidden rounded-2xl bg-gradient-to-r from-orange-600 to-rose-500 p-6 text-white shadow"
         >
           <BadgePercent className="absolute -right-4 -top-4 size-32 text-white/15" aria-hidden />
-          <p className="text-sm font-semibold uppercase tracking-wide text-emerald-100">New customers</p>
-          <h3 className="mt-1 text-2xl font-extrabold">25% off your first order</h3>
-          <p className="mt-1 text-emerald-50">Use code FRESH25 at checkout</p>
-          <span className="mt-4 inline-flex items-center gap-1 font-semibold underline-offset-4 group-hover:underline">
-            Start shopping <ArrowRight className="size-4" />
+          <p className="text-sm font-semibold uppercase tracking-wide text-orange-100">New Arrivals</p>
+          <h3 className="mt-1 text-2xl font-extrabold">Exotic Vegetables</h3>
+          <p className="mt-1 text-orange-50">Discover our latest collection of premium vegetables</p>
+          <p className="mt-2 text-xl font-extrabold">
+            25% OFF <span className="text-sm font-semibold text-orange-100">Use code: FRESH25</span>
+          </p>
+          <span className="mt-4 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-orange-600 shadow transition group-hover:bg-orange-50">
+            Explore Now <ArrowRight className="size-4" />
           </span>
         </Link>
       </section>

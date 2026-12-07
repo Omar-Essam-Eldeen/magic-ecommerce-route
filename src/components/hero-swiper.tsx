@@ -57,7 +57,7 @@ export function HeroSwiper({ slides }: { slides: HeroSlide[] }) {
                 sizes="100vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-green-700/25" />
+              <div className="absolute inset-0 bg-green-700/45" />
               <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
               <div className="absolute inset-0 flex items-center">
                 <div className="max-w-xl px-6 text-white sm:px-10">

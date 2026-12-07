@@ -69,8 +69,8 @@ export function ProductCard({
         disabled={outOfStock}
         aria-label={`Add ${product.title} to cart`}
         className={cn(
-          "inline-flex items-center justify-center rounded-lg bg-green-600 text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-300 focus-visible:outline-2 focus-visible:outline-green-600",
-          layout === "list" ? "h-9 gap-2 px-4 text-sm font-semibold" : "size-9",
+          "inline-flex items-center justify-center bg-green-600 text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-300 focus-visible:outline-2 focus-visible:outline-green-600",
+          layout === "list" ? "h-9 gap-2 rounded-lg px-4 text-sm font-semibold" : "size-9 rounded-full shadow",
         )}
       >
         {layout === "list" ? (

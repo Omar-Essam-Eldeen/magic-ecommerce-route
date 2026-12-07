@@ -91,7 +91,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   let total = 0;
 
   if (multiSelect) {
-    // API accepts one category/brand at a time — fetch a wide set and filter in memory.
+    // API takes one filter at a time, so fetch wide and filter here.
     const res = await safe(() => getProducts({ limit: 100, keyword: keyword || undefined }), null);
     let items = unwrapList<Product>(res).items;
     if (categoryIds.length) items = items.filter((p) => p.category && categoryIds.includes(p.category._id));

@@ -12,7 +12,7 @@ export default async function ForgetPasswordPage({
   searchParams: Promise<{ step?: string; email?: string }>;
 }) {
   const { step, email } = await searchParams;
-  // Worker A actions redirect with step=verify / step=reset; accept 2/3 too.
+  // Accept step=verify / step=reset (also 2/3).
   const current =
     step === "verify" || step === "2" ? "2" : step === "reset" || step === "3" ? "3" : "1";
 

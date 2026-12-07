@@ -35,7 +35,7 @@ export function CheckoutForm({ addresses }: { addresses: Address[] }) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     fd.set("paymentMethod", method);
-    // "new" is a UI sentinel — the action expects no addressId for a fresh address.
+    // "new" means a fresh address, so no addressId is sent.
     if (addressId === "new") fd.delete("addressId");
     startTransition(() => {
       if (method === "cash") cashDispatch(fd);

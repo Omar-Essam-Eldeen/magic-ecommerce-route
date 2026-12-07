@@ -22,7 +22,7 @@ function Messages({ state }: { state: ActionState }) {
 }
 
 export function ForgotEmailForm() {
-  // forgotAction redirects to ?step=verify&email=… on success.
+  // Success goes to ?step=verify&email=….
   const [state, formAction] = useActionState<ActionState, FormData>(forgotAction, {});
   return (
     <form action={formAction} className="space-y-4">

@@ -54,7 +54,7 @@ function meaningful(value: unknown): string | null {
 function extractMessage(body: unknown, status: number): string {
   const b = (body ?? {}) as ApiErrorBody;
   // The Route API puts the real reason in `errors.msg` while `message` is
-  // often just "fail" (e.g. duplicate review) — check the specific reason
+  // often just "fail" (e.g. duplicate review), so check the specific reason
   // first and never surface a bare generic word.
   const fromErrors = Array.isArray(b.errors)
     ? meaningful(b.errors[0]?.msg)
@@ -102,9 +102,7 @@ function jsonBody(data: unknown): RequestInit {
   return { body: JSON.stringify(data) };
 }
 
-// ---------------------------------------------------------------------------
 // Catalog (public)
-// ---------------------------------------------------------------------------
 
 export interface GetProductsParams {
   page?: number;
@@ -141,7 +139,7 @@ export async function getProducts(
   const page = params.page ?? 1;
   const limit = params.limit ?? 40;
 
-  // The API keyword param is unreliable — fetch a wide filtered set and
+  // The API keyword param is unreliable, so fetch a wide filtered set and
   // match titles server-side, then paginate in memory.
   if (params.keyword) {
     const wide = await publicGet<ListResponse<Product>>(
@@ -226,9 +224,7 @@ export async function getBrand(id: string): Promise<Brand> {
   return res.data;
 }
 
-// ---------------------------------------------------------------------------
 // Reviews (public reads)
-// ---------------------------------------------------------------------------
 
 export async function getProductReviews(
   productId: string,
@@ -243,9 +239,7 @@ export async function getReview(id: string): Promise<Review> {
   return res.data;
 }
 
-// ---------------------------------------------------------------------------
 // Auth
-// ---------------------------------------------------------------------------
 
 export async function signup(body: {
   name: string;
@@ -307,9 +301,7 @@ export async function resetPassword(
   });
 }
 
-// ---------------------------------------------------------------------------
 // Cart (authenticated)
-// ---------------------------------------------------------------------------
 
 export async function getCart(token: string): Promise<CartResponse> {
   return authed<CartResponse>(token, "/cart");
@@ -357,9 +349,7 @@ export async function applyCoupon(
   });
 }
 
-// ---------------------------------------------------------------------------
 // Wishlist (authenticated)
-// ---------------------------------------------------------------------------
 
 export async function getWishlist(token: string): Promise<Product[]> {
   const res = await authed<WishlistResponse>(token, "/wishlist");
@@ -383,9 +373,7 @@ export async function removeWishlist(
   return authed(token, `/wishlist/${productId}`, { method: "DELETE" });
 }
 
-// ---------------------------------------------------------------------------
 // Addresses (authenticated)
-// ---------------------------------------------------------------------------
 
 export async function getAddresses(token: string): Promise<Address[]> {
   const res = await authed<AddressListResponse>(token, "/addresses");
@@ -428,9 +416,7 @@ export async function deleteAddress(
   return authed<AddressResponse>(token, `/addresses/${id}`, { method: "DELETE" });
 }
 
-// ---------------------------------------------------------------------------
 // Reviews (authenticated writes)
-// ---------------------------------------------------------------------------
 
 export async function createReview(
   token: string,
@@ -461,9 +447,7 @@ export async function deleteReview(
   return authed(token, `/reviews/${id}`, { method: "DELETE" });
 }
 
-// ---------------------------------------------------------------------------
 // Orders (authenticated)
-// ---------------------------------------------------------------------------
 
 export async function createCashOrder(
   token: string,
@@ -501,9 +485,7 @@ export async function getOrder(token: string, id: string): Promise<Order> {
   return res.data;
 }
 
-// ---------------------------------------------------------------------------
 // Profile (authenticated)
-// ---------------------------------------------------------------------------
 
 export async function updateMe(
   token: string,

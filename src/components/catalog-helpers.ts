@@ -1,4 +1,4 @@
-// Server-only helpers for catalog pages (Worker B). Never import from client components.
+// Server-only helpers for catalog pages. Never import from client components.
 import { getWishlist } from "@/lib/server-api";
 import { getCompareIds, getGuestWishlist, getSession } from "@/lib/session";
 import type { Product } from "@/lib/types";

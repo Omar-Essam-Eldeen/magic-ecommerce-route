@@ -1,29 +1,13 @@
 "use server";
 
-/**
- * All Server Actions for FreshCart.
- *
- * Conventions for Workers B/C:
- * - State actions have signature (prevState, formData) and return
- *   ActionState { error?, success?, fieldErrors? } for useActionState.
- *   Define your initial state locally (e.g. `const initial: ActionState = {}`)
- *   — "use server" files may only export async functions.
- * - Simple actions take bound ids: <form action={toggleWishlistAction.bind(null, id)}>.
- *   Extra FormData args from the form are ignored.
- * - updateCartAction accepts EITHER (productId, count: number) from a client
- *   island OR (productId, formData) via .bind with a `count` field in the form.
- * - addToCartAction reads form fields: productId, count? (default 1),
- *   redirect? (internal path, e.g. "/checkout" for Buy Now).
- * - Auth forms: login (email, password, callbackUrl?), signup
- *   (name, email, password, rePassword, phone), forgot (email),
- *   verify code (email hidden, resetCode), reset (email hidden,
- *   newPassword, rePassword?). Forgot/verify/reset redirect between
- *   /forget-password?step=verify|reset and finally /login?msg=password-reset.
- * - Checkout forms: addressId (saved address) OR name/details/phone/city
- *   (+ optional postalCode).
- * - Feedback: actions revalidate affected paths; where a toast helps they
- *   redirect with ?msg=<slug> which FlashToast turns into a toast.
- */
+// All server actions for FreshCart.
+//
+// State actions take (prevState, formData) and return ActionState for
+// useActionState. Simple actions take a bound id, extra form fields are
+// ignored. updateCartAction takes either a count number or form data.
+// Checkout takes a saved addressId, or a new address (name, details,
+// phone, city). Actions revalidate the affected pages, and redirect with
+// ?msg=<slug> when a toast should show.
 
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
@@ -73,9 +57,7 @@ import type {
   ShippingAddress,
 } from "@/lib/types";
 
-// ---------------------------------------------------------------------------
-// Helpers (not exported — "use server" files export async functions only)
-// ---------------------------------------------------------------------------
+// Helpers (not exported)
 
 function safeInternalPath(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -120,7 +102,7 @@ async function mergeGuestData(token: string): Promise<void> {
           await api.updateCartCount(token, item.productId, target);
         }
       } catch {
-        // Skip items that fail (e.g. product removed) — login must not fail.
+        // Skip failed items so login still succeeds.
       }
     }
     const guestWishlist = await getGuestWishlist();
@@ -128,7 +110,7 @@ async function mergeGuestData(token: string): Promise<void> {
       try {
         await api.addWishlist(token, productId);
       } catch {
-        // Already wishlisted or product gone — ignore.
+        // Ignore duplicates or removed products.
       }
     }
     const store = await cookies();
@@ -143,9 +125,7 @@ function revalidateChrome(): void {
   revalidatePath("/", "layout");
 }
 
-// ---------------------------------------------------------------------------
 // Auth
-// ---------------------------------------------------------------------------
 
 export async function loginAction(
   _prev: ActionState,
@@ -251,9 +231,7 @@ export async function resetPasswordAction(
   redirect("/login?msg=password-reset");
 }
 
-// ---------------------------------------------------------------------------
 // Cart
-// ---------------------------------------------------------------------------
 
 export async function addToCartAction(formData: FormData): Promise<void> {
   const parsedId = parseForm(productIdSchema, formData);
@@ -283,7 +261,6 @@ export async function addToCartAction(formData: FormData): Promise<void> {
       await setGuestCart(items);
     }
   } catch {
-    // Simple actions return void; a failed add leaves the cart unchanged.
   }
 
   revalidatePath("/cart");
@@ -324,7 +301,6 @@ export async function updateCartAction(
       }
     }
   } catch {
-    // Leave cart unchanged on failure.
   }
 
   revalidatePath("/cart");
@@ -341,7 +317,6 @@ export async function removeCartItemAction(productId: string): Promise<void> {
       await setGuestCart(items.filter((i) => i.productId !== productId));
     }
   } catch {
-    // Leave cart unchanged on failure.
   }
   revalidatePath("/cart");
   revalidateChrome();
@@ -357,7 +332,6 @@ export async function clearCartAction(): Promise<void> {
       store.delete(GUEST_CART_COOKIE);
     }
   } catch {
-    // Leave cart unchanged on failure.
   }
   revalidatePath("/cart");
   revalidateChrome();
@@ -385,9 +359,7 @@ export async function applyCouponAction(
   return { success: "Coupon applied successfully." };
 }
 
-// ---------------------------------------------------------------------------
 // Wishlist
-// ---------------------------------------------------------------------------
 
 export async function toggleWishlistAction(productId: string): Promise<void> {
   const session = await getSession();
@@ -408,7 +380,6 @@ export async function toggleWishlistAction(productId: string): Promise<void> {
       await setGuestWishlist(next);
     }
   } catch {
-    // Leave wishlist unchanged on failure.
   }
   revalidatePath("/wishlist");
   revalidateChrome();
@@ -424,15 +395,12 @@ export async function removeWishlistAction(productId: string): Promise<void> {
       await setGuestWishlist(ids.filter((id) => id !== productId));
     }
   } catch {
-    // Leave wishlist unchanged on failure.
   }
   revalidatePath("/wishlist");
   revalidateChrome();
 }
 
-// ---------------------------------------------------------------------------
 // Addresses
-// ---------------------------------------------------------------------------
 
 export async function addAddressAction(
   _prev: ActionState,
@@ -483,15 +451,12 @@ export async function deleteAddressAction(id: string): Promise<void> {
   try {
     await api.deleteAddress(session.token, id);
   } catch {
-    // Leave addresses unchanged on failure.
   }
   revalidatePath("/profile");
   revalidatePath("/checkout");
 }
 
-// ---------------------------------------------------------------------------
 // Reviews
-// ---------------------------------------------------------------------------
 
 export async function createReviewAction(
   _prev: ActionState,
@@ -548,14 +513,11 @@ export async function deleteReviewAction(id: string): Promise<void> {
   try {
     await api.deleteReview(session.token, id);
   } catch {
-    // Leave reviews unchanged on failure.
   }
   revalidatePath("/products", "layout");
 }
 
-// ---------------------------------------------------------------------------
 // Checkout
-// ---------------------------------------------------------------------------
 
 async function resolveShippingAddress(
   token: string,
@@ -623,7 +585,7 @@ async function saveCheckoutAddressIfNew(
       await api.addAddress(token, parsed.data);
     }
   } catch {
-    // Best-effort only — checkout already succeeded.
+    // Best effort only, the order already went through.
   }
 }
 
@@ -706,9 +668,7 @@ export async function checkoutCardAction(
   redirect(sessionUrl);
 }
 
-// ---------------------------------------------------------------------------
 // Profile
-// ---------------------------------------------------------------------------
 
 export async function updateProfileAction(
   _prev: ActionState,
@@ -755,7 +715,7 @@ export async function changePasswordAction(
 
   try {
     const auth = await api.changeMyPassword(session.token, parsed.data);
-    // The API issues a fresh token — keep the session alive with it.
+    // The API returns a fresh token, keep the session alive.
     if (auth.token) {
       const store = await cookies();
       store.set(TOKEN_COOKIE, auth.token, authCookieOptions());
@@ -767,9 +727,7 @@ export async function changePasswordAction(
   return { success: "Password changed successfully." };
 }
 
-// ---------------------------------------------------------------------------
 // Compare
-// ---------------------------------------------------------------------------
 
 export async function toggleCompareAction(productId: string): Promise<void> {
   const ids = await getCompareIds();
@@ -799,9 +757,7 @@ export async function clearCompareAction(): Promise<void> {
   revalidateChrome();
 }
 
-// ---------------------------------------------------------------------------
-// Contact / newsletter (no backend endpoint — validate + success state)
-// ---------------------------------------------------------------------------
+// Contact / newsletter
 
 export async function contactAction(
   _prev: ActionState,

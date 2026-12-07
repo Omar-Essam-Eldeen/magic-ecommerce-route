@@ -38,8 +38,8 @@ function FacebookMark() {
 
 // Visual-only social sign-in, matching the demo's login layout.
 // The Route API only supports email + password, so a real Google/Facebook
-// sign-in cannot be wired to it — clicking explains that honestly instead
-// of pretending to work.
+// sign-in cannot be wired to it, so clicking says so instead of
+// pretending to work.
 export function SocialLoginButtons() {
   const unavailable = (provider: string) =>
     toast.info(`${provider} sign-in is not available yet — the Route API only supports email and password.`);

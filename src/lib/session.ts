@@ -69,11 +69,10 @@ export async function getSession(): Promise<Session | null> {
       const user = JSON.parse(rawUser) as SessionUser;
       if (user && typeof user.id === "string") return { token, user };
     } catch {
-      // fall through to the JWT-derived fallback below
     }
   }
 
-  // Token exists but the user cookie is missing/corrupt — derive a minimal
+  // Token exists but the user cookie is missing/corrupt, so derive a minimal
   // user from the JWT so the header/orders still work.
   const id = decodeJwtUserId(token);
   if (!id) return null;

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { signupAction } from "@/app/actions";
+import { SocialLoginButtons } from "@/components/social-login-buttons";
 import { SubmitButton } from "@/components/submit-button";
 
 type ActionState = { error?: string; success?: string };
@@ -31,7 +32,9 @@ export function SignupForm() {
   const barColor = score <= 1 ? "bg-red-500" : score <= 3 ? "bg-amber-500" : "bg-green-600";
 
   return (
-    <form action={formAction} className="space-y-4">
+    <>
+      <SocialLoginButtons />
+      <form action={formAction} className="space-y-4">
       <div>
         <label htmlFor="signup-name" className={labelCls}>Full name</label>
         <input id="signup-name" name="name" required autoComplete="name" placeholder="Your name" className={inputCls} />
@@ -96,6 +99,7 @@ export function SignupForm() {
         Already have an account?{" "}
         <Link href="/login" className="font-semibold text-green-700 hover:underline">Sign in</Link>
       </p>
-    </form>
+      </form>
+    </>
   );
 }

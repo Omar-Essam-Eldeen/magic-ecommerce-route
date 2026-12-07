@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { loginAction } from "@/app/actions";
+import { SocialLoginButtons } from "@/components/social-login-buttons";
 import { SubmitButton } from "@/components/submit-button";
 
 type ActionState = { error?: string; success?: string };
@@ -16,7 +17,9 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
   const [state, formAction] = useActionState<ActionState, FormData>(loginAction, {});
   const [showPassword, setShowPassword] = useState(false);
   return (
-    <form action={formAction} className="space-y-4">
+    <>
+      <SocialLoginButtons />
+      <form action={formAction} className="space-y-4">
       {callbackUrl && <input type="hidden" name="callbackUrl" value={callbackUrl} />}
       <div>
         <label htmlFor="login-email" className={labelCls}>Email address</label>
@@ -59,6 +62,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
         New to FreshCart?{" "}
         <Link href="/signup" className="font-semibold text-green-700 hover:underline">Create an account</Link>
       </p>
-    </form>
+      </form>
+    </>
   );
 }
